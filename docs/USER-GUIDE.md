@@ -13,7 +13,7 @@ For the Portronics Hydra 10 on 64-bit Windows 10 or 11. Unofficial: not made or 
 **First time**
 
 1. Connect the USB cable and set the switch on the back to **Wired Mode**.
-2. Click **Turn on lighting control...**, read the warning and accept it. The app reads the keyboard and saves a backup.
+2. Click the big **Turn on lighting control** button, read the warning and accept it. The app reads the keyboard and saves a backup.
 
 **Change the lights**
 
@@ -84,10 +84,11 @@ Online guides say the Space key flashes red when the battery is low, turns blue 
 
 | Problem | What to try |
 |---|---|
-| "Hydra 10 not found on the USB cable" | Set the back switch to Wired Mode. Try another USB port and a cable that carries data, not only power. Then click Refresh |
+| The lights do not change and the button says "Turn on lighting control" | Lighting control is still off. Click the button and accept the warning, then choose an effect and click Apply to keyboard |
+| "Hydra 10 not found on the USB cable" | Set the back switch to Wired Mode. Try another USB port and a cable that carries data, not only power. Then click Try again |
 | "Same USB ID but does not call itself a Hydra 10" | The app does not support this keyboard. Do not try to get around this check |
 | "Not in the expected format" | Your keyboard may use a different version. Nothing was changed. Please open an issue with the exact message |
-| "The keyboard reports different settings" | Stop and look at the lights. Unplug the cable, wait 10 seconds, plug it in and click Refresh |
+| "The keyboard reports different settings" | Stop and look at the lights. Unplug the cable, wait 10 seconds, plug it in and click Try again |
 | Lights or keys behave strangely after a change | Stop applying changes and close the app. Unplug the cable, set the back switch away from Wired Mode for 10 seconds, then connect it again |
 | A key does the wrong thing | Press Ctrl + Alt + Shift + Backspace, then check your rules |
 | The window has disappeared | Look for the icon near the clock, including behind the ^ arrow |
