@@ -1,0 +1,14 @@
+# Built files (download them from Releases instead)
+/dist/
+/artifacts/
+
+# Personal settings and keyboard backups
+*.bin
+!/tests/fixtures/*.bin
+hydra-rules.xml
+settings.xml
+
+# Editors
+.vs/
+.vscode/
+*.user
