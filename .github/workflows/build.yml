@@ -1,0 +1,27 @@
+name: Build
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: windows-latest
+    timeout-minutes: 10
+    defaults:
+      run:
+        shell: powershell
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build
+        run: .\build.ps1 -Package
+      - name: Test on a simulated keyboard
+        run: .\test.ps1 -Core
+      - uses: actions/upload-artifact@v4
+        with:
+          name: HydraControl
+          path: dist/

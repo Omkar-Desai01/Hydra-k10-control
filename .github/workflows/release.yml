@@ -1,0 +1,45 @@
+name: Release
+
+# Pushing a tag such as v1.0.0 prepares a draft release to check and publish.
+on:
+  push:
+    tags: ['v*']
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: windows-latest
+    timeout-minutes: 10
+    defaults:
+      run:
+        shell: powershell
+    steps:
+      - uses: actions/checkout@v4
+      - name: Test on a simulated keyboard
+        run: .\test.ps1 -Core
+      - name: Build
+        run: .\build.ps1 -Package
+      - name: Check that the version matches the tag
+        run: |
+          $version = (Get-Item dist\HydraControl.exe).VersionInfo.ProductVersion.Trim()
+          if ("v$version" -ne $env:GITHUB_REF_NAME) { throw "Tag $env:GITHUB_REF_NAME does not match version $version." }
+      - name: Prepare the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          $ErrorActionPreference = 'Continue'
+          $tag = $env:GITHUB_REF_NAME
+          $files = @((Get-Item dist\*.zip).FullName, (Get-Item dist\SHA256SUMS.txt).FullName)
+          $found = gh release list --limit 100 --json tagName --jq '.[].tagName'
+          if ($LASTEXITCODE) { exit 1 }
+          if ($found -contains $tag) {
+            $count = gh release view $tag --json assets --jq '.assets | length'
+            if ($LASTEXITCODE) { exit 1 }
+            if ([int]$count -gt 0) { Write-Host 'This release already has files. Left as it is.'; exit 0 }
+            gh release upload $tag $files
+          } else {
+            gh release create $tag $files --draft --verify-tag --title "Hydra Control $tag" --notes-file CHANGELOG.md
+          }
+          exit $LASTEXITCODE
