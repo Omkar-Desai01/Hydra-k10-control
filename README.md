@@ -48,7 +48,7 @@ This is a community project. It is not made, supported or endorsed by Portronics
 Windows may say it does not recognise the app, because it is not code-signed. Only continue if you downloaded it from this repository's Releases page. You can check the download against `SHA256SUMS.txt`:
 
 ```powershell
-Get-FileHash .\HydraControl-v1.0.0-win-x64.zip -Algorithm SHA256
+Get-FileHash .\HydraControl-v1.0.1-win-x64.zip -Algorithm SHA256
 ```
 
 You can also [build it yourself](#build-from-source).
@@ -56,7 +56,7 @@ You can also [build it yourself](#build-from-source).
 ## Quick start
 
 1. Plug in the USB cable and set the switch on the back to **Wired Mode**.
-2. On the **Lighting** page, click **Turn on lighting control...** and read the warning.
+2. On the **Lighting** page, click **Turn on lighting control** and read the warning.
 3. Choose an effect, colour, brightness and speed.
 4. Click **Apply to keyboard** and wait for "Applied. The keyboard confirmed it."
 5. Close the app if you only wanted to change the lights.

@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.0.1
+
+- When lighting control is off, the big button now turns it on instead of being greyed out
+- The effect picked during the preview is kept after lighting control is turned on
+- After an error, the big button tries again
+
 ## 1.0.0
 
 First public release.
