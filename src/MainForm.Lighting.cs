@@ -25,7 +25,7 @@ namespace Hydra
             colour.Changed += delegate { wantColour[effects.Selected] = colour.Value; Edited(); };
             colour.EditAsked += EditSwatch;
             effects.Picked += SelectEffect;
-            effects.Confirmed += delegate(int m) { SelectEffect(m); ApplyLights(); };
+            effects.Confirmed += delegate(int m) { SelectEffect(m); if (cfg.LightingAccepted) ApplyLights(); else { ReadLights(); applyAgain = busy; } };
             effects.RenameAsked += Rename;
             bright.Changed += delegate { wantBright[effects.Selected] = bright.Value; Edited(); };
             speed.Changed += delegate { wantSpeed[effects.Selected] = speed.Value; Edited(); };
@@ -38,7 +38,7 @@ namespace Hydra
             instant.Checked = cfg.InstantApply;
             instant.Margin = new Padding(0, 2, 0, 6);
             instant.CheckedChanged += delegate { cfg.InstantApply = instant.Checked; Save(); if (instant.Checked) Edited(); };
-            apply = Theme.Btn("APPLY TO KEYBOARD", true, delegate { ApplyLights(); });
+            apply = Theme.Btn("APPLY TO KEYBOARD", true, delegate { MainButton(); });
             apply.Dock = DockStyle.Fill;
             apply.Font = new Font("Segoe UI", 10f, FontStyle.Bold);
             apply.Margin = new Padding(0, 2, 0, 8);
@@ -105,6 +105,7 @@ namespace Hydra
             ShowEffect();
             UpdateLightButtons();
             AddTips();
+            firstEdit = edits;
             return t;
         }
 
@@ -223,20 +224,31 @@ namespace Hydra
 
         void UpdateLightButtons()
         {
-            read.Enabled = !busy;
+            read.Enabled = !busy && cfg.LightingAccepted;
             restore.Enabled = !busy && cfg.LightingAccepted && System.IO.File.Exists(AppFiles.Backup);
-            apply.Enabled = !busy && Pending;
+            // Never a dead button: when nothing can be applied yet, it offers the step that is missing.
+            apply.Text = !cfg.LightingAccepted ? "TURN ON LIGHTING CONTROL" : busy || light != null ? "APPLY TO KEYBOARD" : "TRY AGAIN";
+            apply.Enabled = !busy && (light == null || Pending);
+            instant.Enabled = cfg.LightingAccepted;
         }
 
         // Replaced in tests, where nobody is there to answer.
         public Func<bool> AskToTurnOn;
 
+        int firstEdit;
+        bool keepChoice;
+
+        // The big button: turns lighting on, reads again after an error, or applies.
+        public void MainButton()
+        {
+            if (light == null) ReadLights(); else ApplyLights();
+        }
+
         void ShowLightingOff()
         {
             light = null;
             effects.Active = -1;
-            read.Text = "Turn on lighting control...";
-            Info("Preview only. Lighting control is off, and nothing has been sent to the keyboard.", Theme.Muted);
+            Info("Preview only. Lighting control is off. Turn it on to change your keyboard.", Theme.Warn);
             UpdateLightButtons();
         }
 
@@ -247,7 +259,6 @@ namespace Hydra
             if (!(AskToTurnOn ?? WarnAndAsk)()) return false;
             cfg.LightingAccepted = true;
             Save();
-            read.Text = "Refresh";
             return true;
         }
 
@@ -267,7 +278,9 @@ namespace Hydra
 
         public void ReadLights()
         {
+            bool turningOn = !cfg.LightingAccepted;
             if (!LightingAllowed()) return;
+            keepChoice = turningOn && edits != firstEdit; // do not lose what was picked during the preview
             RunLights("Reading the keyboard...", "This is what the keyboard is set to.", true, delegate
             {
                 LightState s = new Lights(Port, Settle).Read();
@@ -297,6 +310,8 @@ namespace Hydra
             if (busy || !cfg.LightingAccepted) return;
             busy = true;
             int started = edits;
+            bool keep = keepChoice;
+            keepChoice = false;
             UpdateLightButtons();
             Info(working, Theme.Text);
             ThreadPool.QueueUserWorkItem(delegate
@@ -315,11 +330,11 @@ namespace Hydra
                     if (error != null)
                     {
                         settleTimer.Stop();
-                        Info(error + " Click Refresh to try again.", Theme.Warn);
+                        Info(error + " Click Try again when ready.", Theme.Warn);
                     }
                     else
                     {
-                        bool changedMeanwhile = edits != started;
+                        bool changedMeanwhile = keep || edits != started;
                         for (int m = 1; m < 21; m++)
                             if (reload && !(changedMeanwhile && m == effects.Selected)) { wantBright[m] = result.Brightness(m); wantSpeed[m] = result.Speed(m); wantColour[m] = result.Colour(m); }
                         if (reload && !changedMeanwhile) effects.Selected = result.Mode;

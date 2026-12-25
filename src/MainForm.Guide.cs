@@ -67,7 +67,7 @@ namespace Hydra
             t.Rows.Add("What it is", "A free, open-source app for the Portronics Hydra 10. It is a community project, not made, supported or endorsed by Portronics.");
             t.Rows.Add("What you need", "64-bit Windows 10 or 11. Lighting control needs the USB cable and the switch on the back set to Wired Mode.");
             Section(t, "QUICK START");
-            t.Rows.Add("Set the lights", "Lighting page > Turn on lighting control > choose an effect, colour, brightness and speed > Apply to keyboard. Then you can close the app.");
+            t.Rows.Add("Set the lights", "Lighting page > Turn on lighting control (once) > choose an effect, colour, brightness and speed > Apply to keyboard. Then you can close the app.");
             t.Rows.Add("Change what a key does", "Keys and macros > Add rule. Rules work only while the app is running. Minimize it to keep it near the clock.");
             t.Rows.Add("Check the keys", "Key tester > press each key.");
             Section(t, "SAFETY");
