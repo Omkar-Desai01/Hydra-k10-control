@@ -160,9 +160,18 @@ namespace Hydra
                     Shot(m, Path.Combine(dir, "ui-off.png"));
                     m.SelectEffect(6); m.ApplyLights(); m.ReadLights(); Pump(500);
                     Is("consent: nothing at all is sent until lighting is turned on", fake.Reads == 0 && fake.Writes.Count == 0 && !File.Exists(AppFiles.Backup));
+                    Control big = Find(m, "TURN ON LIGHTING CONTROL");
+                    Is("off: the big button is clickable and says what to do", big != null && big.Enabled);
+                    m.MainButton(); Pump(200);
+                    Is("off: saying no sends nothing", fake.Reads == 0 && big.Text == "TURN ON LIGHTING CONTROL");
                     m.AskToTurnOn = delegate { return true; };
-                    m.ReadLights(); Pump(500);
+                    m.MainButton(); Pump(500);
                     Is("consent: turning it on reads and is remembered", fake.Reads == 1 && fake.Writes.Count == 0 && Config.Load().LightingAccepted);
+                    Is("on: the effect picked in the preview is kept, ready to apply", big.Text == "APPLY TO KEYBOARD" && big.Enabled);
+                    m.MainButton(); Pump(500);
+                    Is("on: the same button then applies it once", fake.Writes.Count == 1 && fake.Mem[0x15] == 6);
+                    fake.Mem = File.ReadAllBytes(backup);
+                    fake.Writes.Clear();
                     Is("backup: made at the first read", File.Exists(AppFiles.Backup) && Diff(File.ReadAllBytes(backup), File.ReadAllBytes(AppFiles.Backup)) == "");
                 }
                 using (var m = new MainForm(demo, e) { Port = fake, Settle = 50 })
